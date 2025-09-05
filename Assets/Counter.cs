@@ -1,16 +1,20 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
-public class MouseTriggerCoroutine : MonoBehaviour
+public class Counter : MonoBehaviour
 {
     [SerializeField] private float _tickDelay = 0.5f;
 
     private Coroutine _currentCoroutine;
     private int _currentValue = 0;
+    private int _leftMouseIndex = 0;
 
-    void Update()
+    public event Action<int> ValueChanged;
+
+    private void Update()
     {
-        if (Input.GetMouseButtonDown(0))
+        if (Input.GetMouseButtonDown(_leftMouseIndex))
         {
             if (_currentCoroutine != null)
             {
@@ -19,18 +23,18 @@ public class MouseTriggerCoroutine : MonoBehaviour
             }
             else
             {
-                _currentCoroutine = StartCoroutine(Counter(_tickDelay));
+                _currentCoroutine = StartCoroutine(ChangeValue(_tickDelay));
             }
         }
     }
 
-    private IEnumerator Counter(float delay)
+    private IEnumerator ChangeValue(float delay)
     {
         var wait = new WaitForSeconds(delay);
 
-        while (true)
+        while (enabled)
         {
-            Debug.Log(++_currentValue);
+            ValueChanged?.Invoke(++_currentValue);
             yield return wait;
         }
     }
